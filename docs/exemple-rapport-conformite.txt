@@ -1,0 +1,22 @@
+=== Rapport de conformité SSH ===
+Date : 2026-09-22T15:36:09Z
+
+--- kali-2 (192.168.56.11) ---
+PermitRootLogin no        : OK
+PasswordAuthentication no : OK
+AllowUsers configuré      : OK
+Fail2ban actif             : OK
+Utilisateur adminuser créé   : OK
+Contrôle Bash              : ALERTE : 4 échecs de connexion (seuil : 3) (code 3)
+Contrôle Python            : ALERTE : 4 échecs de connexion (seuil : 3) (code 3)
+Statut global               : CONFORME
+
+--- kali-3 (192.168.56.12) ---
+PermitRootLogin no        : OK
+PasswordAuthentication no : OK
+AllowUsers configuré      : OK
+Fail2ban actif             : OK
+Utilisateur adminuser créé   : OK
+Contrôle Bash              : ALERTE : 4 échecs de connexion (seuil : 3) (code 3)
+Contrôle Python            : ALERTE : 4 échecs de connexion (seuil : 3) (code 3)
+Statut global               : CONFORME
