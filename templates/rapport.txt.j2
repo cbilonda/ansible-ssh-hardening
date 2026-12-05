@@ -1,0 +1,14 @@
+=== Rapport de conformité SSH ===
+Date : {{ ansible_date_time.iso8601 }}
+{% for host in groups['cibles'] %}
+
+--- {{ host }} ({{ hostvars[host].ansible_host }}) ---
+PermitRootLogin no        : {{ 'OK' if hostvars[host].conformite.root_bloque else 'NON CONFORME' }}
+PasswordAuthentication no : {{ 'OK' if hostvars[host].conformite.password_desactive else 'NON CONFORME' }}
+AllowUsers configuré      : {{ 'OK' if hostvars[host].conformite.allowusers_ok else 'NON CONFORME' }}
+Fail2ban actif             : {{ 'OK' if hostvars[host].conformite.fail2ban_actif else 'NON CONFORME' }}
+Utilisateur adminuser créé   : {{ 'OK' if hostvars[host].conformite.utilisateur_ok else 'NON CONFORME' }}
+Contrôle Bash              : {{ hostvars[host].resultat_bash_conf.stdout }} (code {{ hostvars[host].resultat_bash_conf.rc }})
+Contrôle Python            : {{ hostvars[host].resultat_python_conf.stdout }} (code {{ hostvars[host].resultat_python_conf.rc }})
+Statut global               : {{ 'CONFORME' if hostvars[host].conformite.global_ok else 'NON CONFORME' }}
+{% endfor %}
