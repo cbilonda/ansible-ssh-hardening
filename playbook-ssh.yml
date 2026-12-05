@@ -1,0 +1,42 @@
+---
+- name: Installer et durcir OpenSSH
+  hosts: cibles
+  become: true
+
+  tasks:
+    - name: Installer le serveur et le client OpenSSH
+      apt:
+        name:
+          - openssh-server
+          - openssh-client
+        state: present
+        update_cache: true
+
+    - name: Sauvegarder la configuration SSH actuelle
+      copy:
+        src: /etc/ssh/sshd_config
+        dest: /etc/ssh/sshd_config.bak
+        remote_src: true
+        force: false
+
+    - name: Déployer la configuration SSH durcie
+      template:
+        src: templates/sshd_config.j2
+        dest: /etc/ssh/sshd_config
+        owner: root
+        group: root
+        mode: "0644"
+        validate: /usr/sbin/sshd -t -f %s
+      notify: Recharger SSH
+
+    - name: Activer et démarrer SSH
+      systemd:
+        name: ssh
+        enabled: true
+        state: started
+
+  handlers:
+    - name: Recharger SSH
+      systemd:
+        name: ssh
+        state: reloaded

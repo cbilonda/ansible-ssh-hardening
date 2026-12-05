@@ -1,0 +1,56 @@
+---
+- name: Exécuter les contrôles Bash et Python sur les cibles
+  hosts: cibles
+  become: true
+
+  vars:
+    remote_dir: /opt/security-checks
+
+  tasks:
+    - name: Créer le dossier de contrôle
+      file:
+        path: "{{ remote_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: Déployer le script Bash
+      copy:
+        src: files/security_check.sh
+        dest: "{{ remote_dir }}/security_check.sh"
+        mode: "0755"
+
+    - name: Déployer le script Python
+      copy:
+        src: files/security_check.py
+        dest: "{{ remote_dir }}/security_check.py"
+        mode: "0755"
+
+    - name: Déployer le fichier de logs d'exemple
+      copy:
+        src: files/login.log
+        dest: "{{ remote_dir }}/login.log"
+        mode: "0644"
+
+    - name: Exécuter le contrôle Bash
+      command: ./security_check.sh login.log
+      args:
+        chdir: "{{ remote_dir }}"
+      register: resultat_bash
+      changed_when: false
+      failed_when: false
+
+    - name: Exécuter le contrôle Python
+      command: python3 security_check.py login.log
+      args:
+        chdir: "{{ remote_dir }}"
+      register: resultat_python
+      changed_when: false
+      failed_when: false
+
+    - name: Afficher le résultat du contrôle Bash
+      debug:
+        msg: "{{ resultat_bash.stdout }} (code retour : {{ resultat_bash.rc }})"
+
+    - name: Afficher le résultat du contrôle Python
+      debug:
+        msg: "{{ resultat_python.stdout }} (code retour : {{ resultat_python.rc }})"

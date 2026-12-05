@@ -1,0 +1,76 @@
+---
+- name: Vérifier la conformité SSH sur les cibles
+  hosts: cibles
+  become: true
+
+  vars:
+    remote_dir: /opt/security-checks
+
+  tasks:
+    - name: Vérifier PermitRootLogin
+      command: grep -i '^PermitRootLogin no' /etc/ssh/sshd_config
+      register: check_root
+      changed_when: false
+      failed_when: false
+
+    - name: Vérifier PasswordAuthentication
+      command: grep -i '^PasswordAuthentication no' /etc/ssh/sshd_config
+      register: check_password
+      changed_when: false
+      failed_when: false
+
+    - name: Vérifier AllowUsers
+      command: grep -i '^AllowUsers' /etc/ssh/sshd_config
+      register: check_allowusers
+      changed_when: false
+      failed_when: false
+
+    - name: Vérifier l'état de Fail2ban
+      command: systemctl is-active fail2ban
+      register: check_fail2ban
+      changed_when: false
+      failed_when: false
+
+    - name: Vérifier que l'utilisateur adminuser existe
+      command: id adminuser
+      register: check_user
+      changed_when: false
+      failed_when: false
+
+    - name: Exécuter le contrôle Bash
+      command: ./security_check.sh login.log
+      args:
+        chdir: "{{ remote_dir }}"
+      register: resultat_bash_conf
+      changed_when: false
+      failed_when: false
+
+    - name: Exécuter le contrôle Python
+      command: python3 security_check.py login.log
+      args:
+        chdir: "{{ remote_dir }}"
+      register: resultat_python_conf
+      changed_when: false
+      failed_when: false
+
+    - name: Calculer le statut de conformité
+      set_fact:
+        conformite:
+          root_bloque: "{{ check_root.rc == 0 }}"
+          password_desactive: "{{ check_password.rc == 0 }}"
+          allowusers_ok: "{{ check_allowusers.rc == 0 }}"
+          fail2ban_actif: "{{ check_fail2ban.stdout == 'active' }}"
+          utilisateur_ok: "{{ check_user.rc == 0 }}"
+          global_ok: "{{ (check_root.rc == 0) and (check_password.rc == 0) and (check_allowusers.rc == 0) and (check_fail2ban.stdout == 'active') and (check_user.rc == 0) }}"
+
+- name: Générer le rapport de conformité
+  hosts: controleur
+  become: false
+  gather_facts: true
+
+  tasks:
+    - name: Écrire le rapport
+      template:
+        src: templates/rapport.txt.j2
+        dest: "{{ playbook_dir }}/reports/rapport-{{ ansible_date_time.iso8601_basic_short }}.txt"
+      delegate_to: localhost

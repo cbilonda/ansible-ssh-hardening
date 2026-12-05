@@ -1,0 +1,35 @@
+---
+- name: Créer les groupes et utilisateurs autorisés
+  hosts: cibles
+  become: true
+
+  tasks:
+    - name: Créer le groupe admins
+      group:
+        name: admins
+        state: present
+
+    - name: Créer les utilisateurs autorisés
+      user:
+        name: "{{ item.nom }}"
+        groups: "{{ item.groupe }}"
+        shell: /bin/bash
+        create_home: true
+        state: present
+      loop: "{{ ssh_allowed_users }}"
+
+    - name: Créer le dossier .ssh pour chaque utilisateur
+      file:
+        path: "/home/{{ item.nom }}/.ssh"
+        state: directory
+        owner: "{{ item.nom }}"
+        group: "{{ item.groupe }}"
+        mode: "0700"
+      loop: "{{ ssh_allowed_users }}"
+
+    - name: Déployer la clé publique de chaque utilisateur
+      authorized_key:
+        user: "{{ item.nom }}"
+        state: present
+        key: "{{ item.cle_publique }}"
+      loop: "{{ ssh_allowed_users }}"
