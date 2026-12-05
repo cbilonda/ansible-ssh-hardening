@@ -1,0 +1,8 @@
+reports/*.txt
+files/keys/*
+!files/keys/adminuser.pub
+*.retry
+rapport.txt
+.vault_pass
+*.pem
+id_*
